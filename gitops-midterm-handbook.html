@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A practical rehearsal and troubleshooting handbook for the GitOps midterm demo.">
+  <title>GitOps Midterm Demo Handbook</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #07111f;
+      --panel: #101b2d;
+      --panel-soft: #142238;
+      --text: #e7edf7;
+      --muted: #a7b6cc;
+      --line: #2b3b53;
+      --blue: #7dd3fc;
+      --green: #6ee7b7;
+      --yellow: #fcd34d;
+      --red: #fca5a5;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      background: linear-gradient(145deg, #07111f, #0b1424 55%, #101b2d);
+      color: var(--text);
+      font: 16px/1.65 "Segoe UI", Arial, sans-serif;
+    }
+
+    a { color: var(--blue); }
+
+    .page {
+      width: min(1120px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 34px 0 64px;
+    }
+
+    header, section, nav {
+      background: rgba(16, 27, 45, 0.96);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      margin-bottom: 20px;
+      padding: 24px clamp(18px, 4vw, 36px);
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.16);
+    }
+
+    header { border-top: 5px solid var(--blue); }
+
+    h1 { font-size: clamp(2rem, 5vw, 3rem); line-height: 1.15; margin: 8px 0 12px; }
+    h2 { font-size: clamp(1.35rem, 3vw, 1.8rem); margin: 0 0 14px; }
+    h3 { color: var(--blue); margin: 18px 0 8px; }
+    p { margin: 8px 0 14px; }
+    li { margin: 5px 0; }
+    .muted { color: var(--muted); }
+    .eyebrow { color: var(--green); font-size: .82rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+    .note, .caution, .success {
+      border-left: 4px solid var(--blue);
+      background: var(--panel-soft);
+      border-radius: 8px;
+      margin: 14px 0;
+      padding: 12px 16px;
+    }
+    .caution { border-color: var(--yellow); }
+    .success { border-color: var(--green); }
+
+    nav ul {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 18px;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    nav a { text-decoration: none; }
+
+    .flow-wrap {
+      background: #0a1422;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      overflow-x: auto;
+      padding: 12px;
+    }
+
+    .flow {
+      display: block;
+      height: auto;
+      min-width: 850px;
+      width: 100%;
+    }
+
+    .flow text { fill: var(--text); font-family: "Segoe UI", Arial, sans-serif; }
+    .flow .box { fill: #142238; stroke: #52708e; stroke-width: 2; }
+    .flow .git { stroke: #38bdf8; }
+    .flow .ci { stroke: #a78bfa; }
+    .flow .cluster { stroke: #34d399; }
+    .flow .edge { stroke: #94a3b8; stroke-width: 2.5; fill: none; marker-end: url(#arrow); }
+    .flow .sub { fill: var(--muted); font-size: 13px; }
+    .flow .label { font-size: 14px; font-weight: 700; }
+
+    .step {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      margin: 16px 0;
+      padding: 16px 18px;
+    }
+
+    .step h3 { margin-top: 0; }
+
+    pre {
+      background: #050b13;
+      border: 1px solid #26364d;
+      border-radius: 9px;
+      color: #d7e5f7;
+      font: 14px/1.55 Consolas, "Courier New", monospace;
+      overflow-x: auto;
+      padding: 14px 16px;
+      white-space: pre;
+    }
+
+    code {
+      background: #07111f;
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      padding: 1px 5px;
+      overflow-wrap: anywhere;
+    }
+
+    .grid {
+      display: grid;
+      gap: 16px;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    }
+
+    .tile {
+      background: var(--panel-soft);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+
+    .table-wrap { overflow-x: auto; }
+    table { border-collapse: collapse; min-width: 700px; width: 100%; }
+    th, td { border: 1px solid var(--line); padding: 10px 12px; text-align: left; vertical-align: top; }
+    th { background: #17263b; color: var(--blue); }
+
+    .checklist { list-style: none; padding: 0; }
+    .checklist li::before { content: "☐ "; color: var(--green); font-weight: 700; }
+
+    .print-button {
+      background: #123b55;
+      border: 1px solid #3980a5;
+      border-radius: 8px;
+      color: white;
+      cursor: pointer;
+      font: inherit;
+      padding: 9px 14px;
+    }
+
+    footer { color: var(--muted); padding: 8px 4px; text-align: center; }
+
+    @media (max-width: 640px) {
+      .page { width: min(100% - 20px, 1120px); padding-top: 12px; }
+      header, section, nav { border-radius: 12px; padding: 19px 16px; }
+    }
+
+    @media print {
+      :root { color-scheme: light; }
+      body { background: white; color: #111827; font-size: 11pt; }
+      .page { width: 100%; padding: 0; }
+      header, section, nav, .step, .tile { background: white; box-shadow: none; break-inside: avoid; }
+      .print-button, nav { display: none; }
+      h2, h3, a, .eyebrow { color: #123b55; }
+      pre { background: #f3f4f6; color: #111827; white-space: pre-wrap; }
+      .flow-wrap { background: white; }
+      .flow text { fill: #111827; }
+      .flow .box { fill: #f3f4f6; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header>
+      <div class="eyebrow">Practice guide · Windows PowerShell · kind · Kubernetes · Argo CD</div>
+      <h1>GitOps Midterm Demo Handbook</h1>
+      <p>Use this guide to rehearse the complete change-to-deployment flow, explain what each tool does, and recover calmly if a step fails.</p>
+      <div class="success"><strong>Verified baseline:</strong> Argo CD currently reports the app as Synced and Healthy; the Kubernetes Deployment is 1/1 available and uses image tag <code>faa4751b0681881ee7cacbd54aa92344780863c0</code>.</div>
+      <button class="print-button" onclick="window.print()">Print / save as PDF</button>
+    </header>
+
+    <nav aria-label="Handbook contents">
+      <ul>
+        <li><a href="#flow">Flow diagram</a></li>
+        <li><a href="#before">Before the demo</a></li>
+        <li><a href="#demo">Live walkthrough</a></li>
+        <li><a href="#troubleshooting">Troubleshooting</a></li>
+        <li><a href="#talk-track">What to say</a></li>
+        <li><a href="#limits">Scope and limitations</a></li>
+      </ul>
+    </nav>
+
+    <section id="flow">
+      <h2>1. The end-to-end flow</h2>
+      <p>Git stores the desired application and deployment state. CI verifies and publishes an image; Argo CD notices the Git manifest change and reconciles Kubernetes.</p>
+      <div class="flow-wrap">
+        <svg class="flow" viewBox="0 0 1080 330" role="img" aria-labelledby="diagram-title diagram-description">
+          <title id="diagram-title">GitOps project delivery flow</title>
+          <desc id="diagram-description">A developer pushes source to GitHub. GitHub Actions tests and builds an image, publishes it to Docker Hub, updates the Kubernetes manifest in Git, and Argo CD syncs that manifest to Kubernetes. The Service exposes the running app to the browser.</desc>
+          <defs>
+            <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+              <path d="M0,0 L0,6 L9,3 z" fill="#94a3b8"></path>
+            </marker>
+          </defs>
+          <rect class="box git" x="20" y="46" width="145" height="76" rx="12"></rect>
+          <text class="label" x="92" y="77" text-anchor="middle">Developer</text>
+          <text class="sub" x="92" y="100" text-anchor="middle">edit + push</text>
+
+          <rect class="box git" x="205" y="46" width="155" height="76" rx="12"></rect>
+          <text class="label" x="282" y="77" text-anchor="middle">GitHub</text>
+          <text class="sub" x="282" y="100" text-anchor="middle">source + manifests</text>
+
+          <rect class="box ci" x="400" y="36" width="190" height="96" rx="12"></rect>
+          <text class="label" x="495" y="70" text-anchor="middle">GitHub Actions</text>
+          <text class="sub" x="495" y="94" text-anchor="middle">smoke test + build</text>
+          <text class="sub" x="495" y="114" text-anchor="middle">publish image</text>
+
+          <rect class="box ci" x="635" y="36" width="170" height="96" rx="12"></rect>
+          <text class="label" x="720" y="70" text-anchor="middle">Docker Hub</text>
+          <text class="sub" x="720" y="94" text-anchor="middle">immutable SHA tag</text>
+          <text class="sub" x="720" y="114" text-anchor="middle">+ latest tag</text>
+
+          <rect class="box git" x="400" y="190" width="190" height="86" rx="12"></rect>
+          <text class="label" x="495" y="222" text-anchor="middle">Git manifest update</text>
+          <text class="sub" x="495" y="247" text-anchor="middle">deployment.yaml image</text>
+
+          <rect class="box cluster" x="635" y="190" width="170" height="86" rx="12"></rect>
+          <text class="label" x="720" y="222" text-anchor="middle">Argo CD</text>
+          <text class="sub" x="720" y="247" text-anchor="middle">detect + sync Git</text>
+
+          <rect class="box cluster" x="860" y="190" width="190" height="86" rx="12"></rect>
+          <text class="label" x="955" y="222" text-anchor="middle">Kubernetes</text>
+          <text class="sub" x="955" y="247" text-anchor="middle">Deployment + Service</text>
+
+          <path class="edge" d="M165 84 H201"></path>
+          <path class="edge" d="M360 84 H396"></path>
+          <path class="edge" d="M590 84 H631"></path>
+          <path class="edge" d="M720 136 V185"></path>
+          <path class="edge" d="M590 233 H631"></path>
+          <path class="edge" d="M805 233 H856"></path>
+          <path class="edge" d="M955 185 C955 150 870 150 790 150 C720 150 600 150 560 150 C520 150 495 164 495 186"></path>
+          <text class="sub" x="805" y="164" text-anchor="middle">Argo CD polls the Git revision</text>
+
+          <text class="sub" x="955" y="306" text-anchor="middle">port-forward → browser /health</text>
+        </svg>
+      </div>
+      <div class="note"><strong>Important:</strong> CI builds and publishes the image, then commits the new image tag to Git. Argo CD reads that Git change and applies it to the cluster; CI does not directly run <code>kubectl</code>.</div>
+    </section>
+
+    <section id="before">
+      <h2>2. Before the demo (2 minutes)</h2>
+      <p>Open two PowerShell terminals. Use Terminal A for repository and cluster checks; use Terminal B for the port-forward and browser tests.</p>
+      <div class="step">
+        <h3>Check Git and the Kubernetes cluster</h3>
+        <pre>cd C:\gitops-demo
+git status --short --branch
+kubectl get nodes</pre>
+        <p><strong>Expected:</strong> branch is <code>main</code> and aligned with <code>origin/main</code>; the kind node is <code>Ready</code>.</p>
+        <p><strong>Explain:</strong> “The source and deployment manifests are versioned in GitHub. My local Kubernetes cluster is kind.”</p>
+      </div>
+      <div class="step">
+        <h3>Check Argo CD and the application</h3>
+        <pre>kubectl get applications.argoproj.io -n argocd
+kubectl get deployment,service -n default
+kubectl get pods -n argocd</pre>
+        <p><strong>Expected:</strong> application <code>gitops-demo</code> is <code>Synced</code>/<code>Healthy</code>, app Deployment is <code>1/1</code> available, and Argo CD pods are Running.</p>
+      </div>
+      <div class="step">
+        <h3>Check the image currently declared and deployed</h3>
+        <pre>kubectl get deployment gitops-demo -o=jsonpath="{.spec.template.spec.containers[0].image}"
+git pull --ff-only origin main</pre>
+        <p>Run the pull before comparing with the manifest, because CI commits the new image tag after a successful build. The local <code>deployment.yaml</code> should then match the Deployment image.</p>
+      </div>
+      <div class="caution"><strong>Have a fallback:</strong> keep the successful Actions run open, and have screenshots of the synced Argo CD app and running Deployment ready. Do not invent a successful result if the live environment is unavailable.</div>
+    </section>
+
+    <section id="demo">
+      <h2>3. Live walkthrough (5–7 minutes)</h2>
+      <div class="step">
+        <h3>Step A — Introduce the problem</h3>
+        <p><strong>Say:</strong> “Manual deployment can make it hard to keep the cluster consistent with reviewed configuration. In GitOps, Git records the desired state and Argo CD continuously reconciles the cluster to it.”</p>
+        <p>Point to the flow diagram. Mention Docker packages the app, Kubernetes runs it, and health probes check availability.</p>
+      </div>
+      <div class="step">
+        <h3>Step B — Show the running cluster</h3>
+        <pre>kubectl get nodes
+kubectl get pods -A
+kubectl get deployment,service -n default</pre>
+        <p><strong>Explain:</strong> nodes are the cluster machines; Pods run the app container; the Deployment maintains the requested replica; the Service provides a stable network endpoint.</p>
+      </div>
+      <div class="step">
+        <h3>Step C — Show Argo CD’s reconciliation result</h3>
+        <pre>kubectl get application gitops-demo -n argocd -o wide</pre>
+        <p><strong>Explain:</strong> <code>Synced</code> means the live resources match the desired Git revision; <code>Healthy</code> means Argo CD sees the application resources as healthy.</p>
+      </div>
+      <div class="step">
+        <h3>Step D — Show the live app and health endpoint</h3>
+        <p>In Terminal B, start a temporary port-forward and leave that terminal running:</p>
+        <pre>kubectl port-forward svc/gitops-demo 8080:80</pre>
+        <p>Open <a href="http://localhost:8080">http://localhost:8080</a> in the browser. In a separate PowerShell window, run:</p>
+        <pre>curl.exe http://localhost:8080/health</pre>
+        <p><strong>Expected:</strong> <code>ok</code>. The port-forward maps your computer’s port 8080 to port 80 on the Kubernetes Service. Press <code>Ctrl+C</code> in the forwarding terminal when finished.</p>
+      </div>
+      <div class="step">
+        <h3>Step E — Explain the change-to-deploy demo</h3>
+        <p>We already demonstrated a visible homepage edit. For a repeat, make a small visible edit in <code>index.html</code>, then:</p>
+        <pre>git diff --check
+git diff -- index.html
+git add index.html
+git commit -m "Update homepage for GitOps demo"
+git push origin main</pre>
+        <p><strong>Explain the sequence:</strong> push to <code>main</code> triggers GitHub Actions; CI builds and smoke-tests the container, logs in with repository secrets, and pushes a SHA-tagged image to Docker Hub. CI then commits that image tag to <code>deployment.yaml</code>. Argo CD observes the manifest commit and syncs Kubernetes, which replaces the old Pod with one using the new image.</p>
+      </div>
+      <div class="step">
+        <h3>Step F — Follow the deployment to completion</h3>
+        <ol>
+          <li>Open the repository’s <a href="https://github.com/sanjaytech67-dotcom/gitops-demo/actions">Actions page</a>. Watch the latest CI Pipeline run and its steps.</li>
+          <li>Wait for the green success result. A successful CI run proves build, health check, image push, and manifest update succeeded.</li>
+          <li>Refresh Argo CD and wait for <code>Synced</code> and <code>Healthy</code>.</li>
+          <li>Check Kubernetes rolled out the new image:</li>
+        </ol>
+        <pre>kubectl rollout status deployment/gitops-demo -n default --timeout=120s
+kubectl get deployment gitops-demo -n default
+kubectl get pods -l app=gitops-demo -n default</pre>
+        <p>To inspect which image the Deployment uses:</p>
+        <pre>kubectl get deployment gitops-demo -n default -o=jsonpath="{.spec.template.spec.containers[0].image}"</pre>
+        <p>Refresh the app page and show the visible text change. If it is cached by the browser, hard refresh with <code>Ctrl+F5</code>.</p>
+      </div>
+      <div class="success"><strong>Closing statement:</strong> “This demo shows a Git change becoming a tested container image, a versioned deployment manifest, and a healthy Kubernetes workload through Argo CD reconciliation.”</div>
+    </section>
+
+    <section id="troubleshooting">
+      <h2>4. Troubleshooting quick reference</h2>
+      <p>First identify which stage failed. Use read-only inspection commands before changing cluster resources.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Symptom</th><th>Check</th><th>Likely action</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>CI run didn’t start</td>
+              <td>Open Actions; check branch and changed paths.</td>
+              <td>Workflow runs for pushes to <code>main</code>, but a push changing only <code>deployment.yaml</code> is intentionally ignored.</td>
+            </tr>
+            <tr>
+              <td>Docker login says “Username and password required”</td>
+              <td>Inspect secret <em>names</em> in GitHub Settings → Secrets and variables → Actions.</td>
+              <td>Names must be exactly <code>DOCKERHUB_USERNAME</code> and <code>DOCKERHUB_TOKEN</code>. Username is the Docker Hub account; token is a valid read/write PAT. Never paste the PAT into code, logs, or chat.</td>
+            </tr>
+            <tr>
+              <td>Smoke test fails</td>
+              <td>Expand the “Smoke test container health endpoint” step in the Actions run.</td>
+              <td>Check Dockerfile, Nginx config, and <code>/health</code>. The check must pass before publishing the image.</td>
+            </tr>
+            <tr>
+              <td>Image build or push fails</td>
+              <td>Expand “Build Docker image” in Actions; verify the Docker Hub repository is <code>sanju9067/gitops-demo</code>.</td>
+              <td>Confirm the token belongs to an account with permission to push to that repository. Do not put credentials in the workflow file.</td>
+            </tr>
+            <tr>
+              <td>Actions succeeds but app did not change</td>
+              <td>Run <code>kubectl get application gitops-demo -n argocd -o wide</code>.</td>
+              <td>Wait for Argo CD to sync; then check its revision, Deployment image, rollout, and Pod status. Pull the bot-created manifest commit locally with <code>git pull --ff-only origin main</code>.</td>
+            </tr>
+            <tr>
+              <td>Argo CD reports OutOfSync or Degraded</td>
+              <td><pre>kubectl describe application gitops-demo -n argocd
+kubectl get events -n default --sort-by=.lastTimestamp</pre></td>
+              <td>Read the reported sync/resource error first. Check that the Application points to the right repo, branch, path, and namespace. Avoid manual edits in the cluster; Git is the desired-state source.</td>
+            </tr>
+            <tr>
+              <td>Pod is ImagePullBackOff or ErrImagePull</td>
+              <td><pre>kubectl get pods -l app=gitops-demo -n default
+kubectl describe pod -l app=gitops-demo -n default</pre></td>
+              <td>Check the exact image tag in <code>deployment.yaml</code> and whether that tag exists in Docker Hub. Check registry access if the image is private.</td>
+            </tr>
+            <tr>
+              <td>Pod is not Ready or restarts</td>
+              <td><pre>kubectl describe pod -l app=gitops-demo -n default
+kubectl logs deployment/gitops-demo -n default</pre></td>
+              <td>Read probe failures and container logs. The readiness, liveness, and startup probes all check <code>/health</code>.</td>
+            </tr>
+            <tr>
+              <td>Browser or port-forward cannot connect</td>
+              <td>Make sure <code>kubectl port-forward svc/gitops-demo 8080:80</code> is still running.</td>
+              <td>Use <code>http://localhost:8080</code>. If 8080 is occupied, forward another local port, e.g. <code>18080:80</code>, then browse to <code>http://localhost:18080</code>.</td>
+            </tr>
+            <tr>
+              <td>Argo CD app not found</td>
+              <td><pre>kubectl get pods -n argocd
+kubectl get applications.argoproj.io -n argocd</pre></td>
+              <td>Confirm Argo CD is installed and running. If installed but the Application is missing, apply <code>argocd/application.yaml</code> after confirming its repository URL and destination.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="caution"><strong>Do not improvise destructive fixes:</strong> avoid deleting namespaces, deployments, or cluster resources during a presentation. Capture the error, explain what it indicates, and use the known-good fallback if needed.</div>
+    </section>
+
+    <section id="talk-track">
+      <h2>5. Short speaking script</h2>
+      <div class="tile">
+        <p>“My project demonstrates GitOps deployment for a containerized web application. A code push to GitHub starts GitHub Actions, which smoke-tests the container, builds it, and publishes a unique image tag. The workflow updates the Kubernetes manifest in Git with that tag. Argo CD watches the repository and reconciles the Kubernetes cluster to match the desired state. I verify the result through Argo CD’s sync and health status, the Kubernetes rollout, and the application’s health endpoint.”</p>
+      </div>
+      <h3>Likely questions</h3>
+      <ul>
+        <li><strong>Why use a SHA image tag?</strong> It ties a deployment to a specific source commit and makes the release traceable, unlike relying only on a moving <code>latest</code> tag.</li>
+        <li><strong>What does Argo CD do?</strong> It compares the desired resources in Git with live Kubernetes resources and reconciles differences according to its sync policy.</li>
+        <li><strong>How do you know the app is healthy?</strong> Kubernetes probes call <code>/health</code>; Argo CD reports resource health; I also request the endpoint through the Service.</li>
+        <li><strong>Does CI deploy directly to Kubernetes?</strong> No. CI publishes the image and changes the manifest in Git. Argo CD performs the GitOps reconciliation.</li>
+        <li><strong>Is automated rollback implemented?</strong> Not yet. It is future work; this demo proves the build, manifest update, and forward deployment path.</li>
+      </ul>
+    </section>
+
+    <section id="limits">
+      <h2>6. Be precise about current scope</h2>
+      <div class="grid">
+        <div class="tile">
+          <h3>Demonstrated</h3>
+          <ul>
+            <li>Docker image build and health smoke test</li>
+            <li>Image publication to Docker Hub</li>
+            <li>CI-generated, commit-specific manifest update</li>
+            <li>Argo CD sync and Kubernetes rollout</li>
+            <li>Application health endpoint</li>
+          </ul>
+        </div>
+        <div class="tile">
+          <h3>Be transparent</h3>
+          <ul>
+            <li>Automated rollback is not implemented yet.</li>
+            <li>Monitoring is a prototype; do not claim alerting or dashboards unless you demonstrate them.</li>
+            <li>This is a local kind-cluster demonstration, not a production deployment.</li>
+            <li>Formal performance/MTTR comparison is future evaluation work.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>7. Rehearsal checklist</h2>
+      <ul class="checklist">
+        <li>Run the pre-demo status checks before the panel arrives.</li>
+        <li>Keep the port-forward terminal visible and do not close it while showing the app.</li>
+        <li>Open GitHub Actions and Argo CD in advance.</li>
+        <li>Know which commit and image tag are currently deployed.</li>
+        <li>Explain what each command proves instead of reading commands aloud.</li>
+        <li>Describe rollback and formal evaluation as future work.</li>
+        <li>Never reveal Docker Hub PATs or GitHub secret values.</li>
+      </ul>
+      <p><strong>Current verified image:</strong> <code>sanju9067/gitops-demo:faa4751b0681881ee7cacbd54aa92344780863c0</code></p>
+    </section>
+
+    <footer>GitOps Midterm Demo Handbook · Save or print this page for rehearsal</footer>
+  </main>
+</body>
+</html>
