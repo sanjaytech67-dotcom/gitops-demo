@@ -14,7 +14,7 @@ spec:
     spec:
       containers:
       - name: gitops-demo
-        image: sanju9067/gitops-demo:9a4a753e609fcbdab6c4ff31e8e297d1c65bb534
+        image: sanju9067/gitops-demo:498ea4a0bd9c079355face42aebdf80a8471d558
         imagePullPolicy: IfNotPresent
         ports:
         - containerPort: 80
